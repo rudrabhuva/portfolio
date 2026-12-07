@@ -4,6 +4,7 @@ import BrandName from "./BrandName";
 
 const NAV_LINKS = [
   { label: "Projects", target: "#work" },
+  { label: "Tech Stack", target: "#disciplines" },
   { label: "About", target: "#about" },
   { label: "Contact", target: "#contact" },
 ];

@@ -52,6 +52,17 @@ export default function App() {
     }
   };
 
+  const smoothScrollToY = (targetY, duration = 0.85) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetY, {
+        duration,
+        easing: (t) => 1 - Math.pow(1 - t, 3),
+      });
+    } else {
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+  };
+
   const openBooking = (tier = "") => {
     setBookingTier(tier);
     setBookingOpen(true);
@@ -77,14 +88,14 @@ export default function App() {
               item: {
                 ...item,
                 category: item.frames,
-                location: "MUMBAI & REMOTE",
+                location: "SURAT & REMOTE",
               },
               kind: "work",
             })
           }
         />
         <About onMoreAbout={() => scrollToTarget("#process")} />
-        <ProcessFilm />
+        <ProcessFilm onSnapScroll={smoothScrollToY} />
         <Testimonials />
         <ContactFooter onNavigate={scrollToTarget} onBook={openBooking} />
       </main>

@@ -8,13 +8,15 @@ export const SITE_META = {
   ctaLabel: "Let's talk",
   tagline: "Code, built cleanly.",
   heroBio:
-    "Full-stack web applications, scalable Node.js APIs, and interactive digital products built for teams that care about speed and craft. Based in Mumbai, working worldwide.",
+    "Full-stack web applications, scalable Node.js APIs, and interactive digital products built for teams that care about speed and craft. Based in Surat, working worldwide.",
   exifStrip: "REACT 19 · NODE.JS · TYPESCRIPT · POSTGRES · CLOUD",
   frameIndex: "VER. 01 / 09",
-  email: "hello@rudrabhuva.dev",
-  phone: "+91 98000 00000",
-  studioAddress: "Mumbai, Maharashtra · India",
+  email: "rudrabhuvaa@gmail.com",
+  linkedin: "Rudra Bhuva",
+  linkedinUrl: "https://www.linkedin.com/in/rudra-bhuva-a5a0a53a2/",
+  studioAddress: "Surat, Gujarat · India",
   github: "github.com/rudrabhuva",
+  githubUrl: "https://github.com/rudrabhuva",
 };
 
 export const HERO_STATS = [

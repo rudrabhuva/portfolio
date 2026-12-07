@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { DISCIPLINES } from "../data/portfolioData";
 
 export default function Disciplines({ onExplore }) {
-  const [activeId, setActiveId] = useState(null);
+  const [activeId, setActiveId] = useState("frontend");
 
   return (
     <section id="disciplines" className="sv-section" style={{ paddingTop: 24 }}>
@@ -38,7 +38,6 @@ export default function Disciplines({ onExplore }) {
               className={`sv-disc-card ${activeId === item.id ? "is-active" : ""}`}
               data-af
               onMouseEnter={() => setActiveId(item.id)}
-              onMouseLeave={() => setActiveId(null)}
               onClick={() => onExplore(item)}
             >
               <img

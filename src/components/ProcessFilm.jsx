@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -9,9 +9,8 @@ import {
 import { PROCESS_STEPS } from "../data/portfolioData";
 
 function FilmFrame({ step, index, progress }) {
-  // Each step's centered scroll position across [0..1]
   const center = index / (PROCESS_STEPS.length - 1);
-  const spread = 0.28;
+  const spread = 0.26;
 
   const dist = useTransform(progress, (v) => Math.abs(v - center));
   const posOpacity = useTransform(dist, [0, spread * 0.55, spread], [1, 0.45, 0]);
@@ -59,8 +58,13 @@ function FilmFrame({ step, index, progress }) {
   );
 }
 
-export default function ProcessFilm() {
+export default function ProcessFilm({ onSnapScroll }) {
   const outerRef = useRef(null);
+  const prevProgressRef = useRef(0);
+  const dirRef = useRef(1);
+  const snapTimerRef = useRef(null);
+  const snappingTargetRef = useRef(null);
+
   const [activeFrame, setActiveFrame] = useState(1);
   const [isFixed, setIsFixed] = useState(true);
 
@@ -69,23 +73,99 @@ export default function ProcessFilm() {
     offset: ["start start", "end end"],
   });
 
-  // Smooth spring damping so horizontal film advance feels slow, weighted, and deliberate
+  // Smooth continuous film advance while scrolling
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 110,
+    stiffness: 120,
     damping: 26,
     mass: 0.5,
   });
 
-  // Shift the 4-frame film band from center of frame 1 to center of frame 4
-  // Frame width = 340px, gap = 32px => step pitch = 372px; 3 steps = 1116px
+  // Frame width = 340px, gap = 32px => pitch = 372px; 3 steps = 1116px
   const bandX = useTransform(smoothProgress, [0, 1], [558, -558]);
+
+  useEffect(() => {
+    const cancelPendingSnap = () => {
+      snappingTargetRef.current = null;
+      if (snapTimerRef.current) {
+        clearTimeout(snapTimerRef.current);
+        snapTimerRef.current = null;
+      }
+    };
+
+    window.addEventListener("wheel", cancelPendingSnap, { passive: true });
+    window.addEventListener("touchstart", cancelPendingSnap, { passive: true });
+    window.addEventListener("pointerdown", cancelPendingSnap, { passive: true });
+
+    return () => {
+      cancelPendingSnap();
+      window.removeEventListener("wheel", cancelPendingSnap);
+      window.removeEventListener("touchstart", cancelPendingSnap);
+      window.removeEventListener("pointerdown", cancelPendingSnap);
+    };
+  }, []);
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (Math.abs(latest - prevProgressRef.current) > 0.001) {
+      dirRef.current = latest > prevProgressRef.current ? 1 : -1;
+      prevProgressRef.current = latest;
+    }
+
+    // If an auto-snap is finishing, clear its guard once reached
+    if (snappingTargetRef.current !== null) {
+      if (Math.abs(latest - snappingTargetRef.current) < 0.008) {
+        snappingTargetRef.current = null;
+      }
+      return;
+    }
+
+    if (snapTimerRef.current) {
+      clearTimeout(snapTimerRef.current);
+    }
+
+    // Only auto-snap when paused inside the horizontal filmstrip range
+    if (latest <= 0.005 || latest >= 0.995) return;
+
+    const totalSteps = PROCESS_STEPS.length - 1;
+    const floatIdx = latest * totalSteps;
+    const nearestDist = Math.abs(floatIdx - Math.round(floatIdx));
+    if (nearestDist < 0.03) return;
+
+    snapTimerRef.current = setTimeout(() => {
+      const el = outerRef.current;
+      if (!el || !onSnapScroll) return;
+
+      const current = scrollYProgress.get();
+      if (current <= 0.005 || current >= 0.995) return;
+
+      const curFloat = current * totalSteps;
+      const lower = Math.floor(curFloat);
+      const frac = curFloat - lower;
+
+      let targetIdx;
+      if (dirRef.current >= 0) {
+        // Scrolling down between cards: softly advance to next card once past 12%
+        targetIdx = frac >= 0.12 ? Math.min(totalSteps, lower + 1) : lower;
+      } else {
+        // Scrolling up between cards: softly settle to previous card once past 88%
+        targetIdx = frac <= 0.88 ? lower : Math.min(totalSteps, lower + 1);
+      }
+
+      const targetProgress = targetIdx / totalSteps;
+      snappingTargetRef.current = targetProgress;
+
+      const maxScroll = el.offsetHeight - window.innerHeight;
+      if (maxScroll > 0) {
+        onSnapScroll(el.offsetTop + targetProgress * maxScroll, 0.85);
+      }
+    }, 180);
+  });
 
   useMotionValueEvent(smoothProgress, "change", (latest) => {
     const floatIdx = latest * (PROCESS_STEPS.length - 1);
     const nearest = Math.round(floatIdx);
     const delta = Math.abs(floatIdx - nearest);
     setActiveFrame(nearest + 1);
-    setIsFixed(delta < 0.14);
+    setIsFixed(delta < 0.08);
   });
 
   return (

@@ -44,7 +44,7 @@ export default function ShutterIntro({ onOpen }) {
             exit={{ y: "100%" }}
             transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
           >
-            <span className="sv-shutter-code">MUMBAI — INDIA</span>
+            <span className="sv-shutter-code">SURAT — INDIA</span>
           </motion.div>
         </motion.div>
       )}

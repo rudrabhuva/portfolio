@@ -36,14 +36,15 @@ export default function CustomCursor() {
     const syncRect = (el, jumpFromCursor = false) => {
       const rect = el.getBoundingClientRect();
       const pad = el.dataset.afPad ? Number(el.dataset.afPad) : 6;
+      const isLargeArea = rect.width > 240 || rect.height > 190;
 
       if (jumpFromCursor) {
-        const cx = pointerRef.current.x - 12;
-        const cy = pointerRef.current.y - 12;
+        const cx = pointerRef.current.x - 13;
+        const cy = pointerRef.current.y - 13;
         rawBx.jump(cx);
         rawBy.jump(cy);
-        rawBw.jump(24);
-        rawBh.jump(24);
+        rawBw.jump(26);
+        rawBh.jump(26);
       }
 
       rawBx.set(rect.left - pad);
@@ -52,8 +53,14 @@ export default function CustomCursor() {
       rawBh.set(rect.height + pad * 2);
       rawBOpacity.set(1);
 
-      ringScale.set(0.45);
-      ringOpacity.set(0.28);
+      // Keep cursor clearly visible inside large informative cards; only shrink on compact buttons/links
+      if (isLargeArea) {
+        ringScale.set(1.1);
+        ringOpacity.set(1);
+      } else {
+        ringScale.set(0.45);
+        ringOpacity.set(0.28);
+      }
     };
 
     const stopTrackingLoop = () => {
@@ -65,10 +72,10 @@ export default function CustomCursor() {
 
     const collapseToCursor = () => {
       stopTrackingLoop();
-      rawBx.set(pointerRef.current.x - 12);
-      rawBy.set(pointerRef.current.y - 12);
-      rawBw.set(24);
-      rawBh.set(24);
+      rawBx.set(pointerRef.current.x - 13);
+      rawBy.set(pointerRef.current.y - 13);
+      rawBw.set(26);
+      rawBh.set(26);
       rawBOpacity.set(0);
 
       ringScale.set(1);
@@ -114,8 +121,8 @@ export default function CustomCursor() {
           collapseToCursor();
         }
       } else if (!target && rawBOpacity.get() === 0) {
-        rawBx.jump(e.clientX - 12);
-        rawBy.jump(e.clientY - 12);
+        rawBx.jump(e.clientX - 13);
+        rawBy.jump(e.clientY - 13);
       }
     };
 
