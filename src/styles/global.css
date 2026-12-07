@@ -506,8 +506,8 @@ img {
    ======================== */
 .sv-hero {
   position: relative;
-  min-height: 100vh;
-  padding-top: 108px;
+  min-height: 135vh;
+  padding-top: 100px;
   padding-bottom: 24px;
   display: flex;
   flex-direction: column;
@@ -531,17 +531,17 @@ img {
       #0b0b0a 100%
     ),
     radial-gradient(
-      ellipse 70% 66% at 60% 46%,
-      rgba(128, 28, 20, 0.88) 0%,
-      rgba(82, 17, 13, 0.62) 38%,
-      rgba(34, 9, 8, 0.28) 68%,
-      transparent 90%
+      ellipse 68% 62% at 56% 50%,
+      rgba(142, 32, 20, 0.7) 0%,
+      rgba(94, 20, 14, 0.60) 38%,
+      rgba(42, 9, 7, 0.5) 68%,
+      transparent 88%
     ),
     radial-gradient(
-      ellipse 48% 44% at 56% 45%,
-      rgba(188, 42, 28, 0.36) 0%,
-      rgba(130, 26, 20, 0.16) 50%,
-      transparent 80%
+      ellipse 48% 44% at 54% 49%,
+      rgba(186, 42, 24, 0.19) 0%,
+      rgba(124, 26, 16, 0.08) 50%,
+      transparent 78%
     );
 }
 
@@ -552,16 +552,16 @@ img {
   z-index: 1;
   pointer-events: none;
   -webkit-mask-image: radial-gradient(
-    ellipse 64% 60% at 58% 46%,
+    ellipse 72% 68% at 56% 48%,
     #000 0%,
-    rgba(0, 0, 0, 0.72) 45%,
-    transparent 78%
+    rgba(0, 0, 0, 0.8) 52%,
+    transparent 88%
   );
   mask-image: radial-gradient(
-    ellipse 64% 60% at 58% 46%,
+    ellipse 72% 68% at 56% 48%,
     #000 0%,
-    rgba(0, 0, 0, 0.72) 45%,
-    transparent 78%
+    rgba(0, 0, 0, 0.8) 52%,
+    transparent 88%
   );
 }
 
@@ -572,16 +572,129 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: 24px;
+  padding-top: 4px;
 }
 
 .sv-hero-wordmark-wrap {
-  margin: auto 0;
+  position: relative;
+  z-index: 2;
+  margin-top: 0;
+  margin-bottom: auto;
   display: flex;
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  padding: 18px 0;
+  padding: 4px 0 10px;
+}
+
+/* Ghost double-exposure portrait behind BHUVA on the right */
+.sv-hero-ghost-layer {
+  position: absolute;
+  left: 57%;
+  bottom: 150px;
+  height: clamp(350px, 90vh, 590px);
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.75) 18%,
+    #000 55%,
+    transparent 96%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 1%,
+    rgba(0, 0, 0, 0.75) 18%,
+    #000 55%,
+    transparent 96%
+  );
+}
+
+.sv-hero-ghost-img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+/* Main Foreground Portrait Layer (in front of wordmark) */
+.sv-hero-portrait-layer {
+  position: absolute;
+  left: 48.5%;
+  bottom: 125px;
+  height: clamp(350px, 70vh, 590px);
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sv-hero-portrait-rim-glow {
+  position: absolute;
+  width: clamp(240px, 28vw, 400px);
+  height: clamp(240px, 28vw, 400px);
+  top: 6%;
+  left: 2%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(196, 44, 26, 0.22) 0%,
+    rgba(136, 26, 16, 0.09) 42%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+.sv-hero-portrait-img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 66%,
+    rgba(0, 0, 0, 0.86) 74%,
+    rgba(0, 0, 0, 0.56) 81%,
+    rgba(0, 0, 0, 0.26) 87%,
+    rgba(0, 0, 0, 0.08) 91.5%,
+    transparent 95%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 66%,
+    rgba(0, 0, 0, 0.86) 74%,
+    rgba(0, 0, 0, 0.56) 81%,
+    rgba(0, 0, 0, 0.26) 87%,
+    rgba(0, 0, 0, 0.08) 91.5%,
+    transparent 95%
+  );
+}
+
+.sv-hero-bottom-fade {
+  position: absolute;
+  left: -8vw;
+  right: -8vw;
+  bottom: -24px;
+  height: 115px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--sv-ink-0) 0%,
+    rgba(11, 11, 10, 0.72) 38%,
+    rgba(11, 11, 10, 0.28) 72%,
+    transparent 100%
+  );
 }
 
 .sv-hero-wordmark {
@@ -672,6 +785,8 @@ img {
 }
 
 .sv-hero-split {
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -756,6 +871,8 @@ img {
 }
 
 .sv-hero-footer {
+  position: relative;
+  z-index: 5;
   border-top: 1px solid var(--sv-hairline);
   padding-top: 16px;
   display: flex;

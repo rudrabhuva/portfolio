@@ -47,7 +47,7 @@ export default function Hero({ ready, onNavigate, onBook }) {
   const glowX = useSpring(rawX, { stiffness: 120, damping: 24, mass: 0.7 });
   const glowY = useSpring(rawY, { stiffness: 120, damping: 24, mass: 0.7 });
 
-  const reactiveGlowBg = useMotionTemplate`radial-gradient(circle 26vw at ${glowX}% ${glowY}%, rgba(232, 64, 44, 0.13) 0%, rgba(178, 34, 24, 0.05) 46%, transparent 78%)`;
+  const reactiveGlowBg = useMotionTemplate`radial-gradient(circle 34vw at ${glowX}% ${glowY}%, rgba(226, 54, 32, 0.19) 0%, rgba(164, 34, 20, 0.075) 48%, transparent 80%)`;
 
   const handlePointerMove = (e) => {
     const el = heroRef.current;
@@ -55,9 +55,9 @@ export default function Hero({ ready, onNavigate, onBook }) {
     const rect = el.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * 100;
     const py = ((e.clientY - rect.top) / rect.height) * 100;
-    // Constrain movement strictly within the existing glow region
-    rawX.set(Math.max(36, Math.min(78, px)));
-    rawY.set(Math.max(24, Math.min(68, py)));
+    // Constrain movement within the darkroom hero glow region
+    rawX.set(Math.max(28, Math.min(82, px)));
+    rawY.set(Math.max(20, Math.min(74, py)));
   };
 
   const handlePointerLeave = () => {
@@ -78,6 +78,26 @@ export default function Hero({ ready, onNavigate, onBook }) {
         style={{ backgroundImage: reactiveGlowBg }}
         aria-hidden="true"
       />
+
+      {/* Right-Side Double-Exposure Ghost Portrait Behind Wordmark (matching Image 1) */}
+      <motion.div
+        className="sv-hero-ghost-layer"
+        aria-hidden="true"
+        initial={{ opacity: 0, x: "-50%", scale: 1.06 }}
+        animate={
+          ready
+            ? { opacity: 0.30, x: "-50%", scale: 1 }
+            : { opacity: 0, x: "-50%", scale: 1.06 }
+        }
+        transition={{ duration: 1.1, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <img
+          src="/images/rudra-hero.png"
+          alt=""
+          className="sv-hero-ghost-img"
+        />
+      </motion.div>
+
       <div className="sv-container sv-hero-stage">
         {/* Giant Staggered Display Wordmark */}
         <div className="sv-hero-wordmark-wrap">
@@ -85,6 +105,27 @@ export default function Hero({ ready, onNavigate, onBook }) {
             <BrandName animated ready={ready} />
           </h1>
         </div>
+
+        {/* Crimson Backlight Behind Left Shoulder + Main Foreground Portrait */}
+        <motion.div
+          className="sv-hero-portrait-layer"
+          initial={{ opacity: 0, x: "-50%", y: 24, scale: 1.04 }}
+          animate={
+            ready
+              ? { opacity: 1, x: "-50%", y: 0, scale: 1 }
+              : { opacity: 0, x: "-50%", y: 24, scale: 1.04 }
+          }
+          transition={{ duration: 0.9, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="sv-hero-portrait-rim-glow" aria-hidden="true" />
+          <img
+            src="/images/rudra-hero.png"
+            alt={SITE_META.name}
+            className="sv-hero-portrait-img"
+          />
+        </motion.div>
+
+        <div className="sv-hero-bottom-fade" aria-hidden="true" />
 
         {/* Lower Split Content */}
         <div className="sv-hero-split">
