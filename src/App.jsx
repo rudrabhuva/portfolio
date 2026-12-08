@@ -42,6 +42,63 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const zoomCodes = new Set([
+      "Equal",
+      "Minus",
+      "Digit0",
+      "NumpadAdd",
+      "NumpadSubtract",
+      "Numpad0",
+    ]);
+    const zoomKeys = new Set(["+", "=", "-", "_", "0"]);
+
+    const isEditableTarget = (target) =>
+      target instanceof HTMLElement &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable);
+
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && (zoomCodes.has(e.code) || zoomKeys.has(e.key))) {
+        e.preventDefault();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a" && !isEditableTarget(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const handleWheel = (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    };
+
+    const handleGesture = (e) => {
+      e.preventDefault();
+    };
+
+    const handleSelectStart = (e) => {
+      if (!isEditableTarget(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    window.addEventListener("wheel", handleWheel, { passive: false, capture: true });
+    window.addEventListener("gesturestart", handleGesture, { passive: false });
+    window.addEventListener("gesturechange", handleGesture, { passive: false });
+    document.addEventListener("selectstart", handleSelectStart, { capture: true });
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, { capture: true });
+      window.removeEventListener("wheel", handleWheel, { passive: false, capture: true });
+      window.removeEventListener("gesturestart", handleGesture);
+      window.removeEventListener("gesturechange", handleGesture);
+      document.removeEventListener("selectstart", handleSelectStart, { capture: true });
+    };
+  }, []);
+
   const scrollToTarget = (selector) => {
     const el = document.querySelector(selector);
     if (!el) return;

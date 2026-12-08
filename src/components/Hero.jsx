@@ -3,7 +3,9 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useScroll,
   useSpring,
+  useTransform,
 } from "framer-motion";
 import { HERO_STATS, SITE_META } from "../data/portfolioData";
 import BrandName from "./BrandName";
@@ -49,6 +51,17 @@ export default function Hero({ ready, onNavigate, onBook }) {
 
   const reactiveGlowBg = useMotionTemplate`radial-gradient(circle 34vw at ${glowX}% ${glowY}%, rgba(226, 54, 32, 0.19) 0%, rgba(164, 34, 20, 0.075) 48%, transparent 80%)`;
 
+  // Subtle staggered scroll parallax: RUĐRA BHUVA leads gently upward in sync with scroll
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const wordmarkY = useTransform(scrollYProgress, [0, 1], [0, -135]);
+  const ghostParallaxY = useTransform(scrollYProgress, [0, 1], [0, 18]);
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 26]);
+  const splitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 14]);
+
   const handlePointerMove = (e) => {
     const el = heroRef.current;
     if (!el) return;
@@ -91,20 +104,28 @@ export default function Hero({ ready, onNavigate, onBook }) {
         }
         transition={{ duration: 1.1, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
       >
-        <img
-          src="/images/rudra-hero.png"
-          alt=""
-          className="sv-hero-ghost-img"
-        />
+        <motion.div
+          className="sv-hero-parallax-fill"
+          style={{ y: ghostParallaxY }}
+        >
+          <img
+            src="/images/rudra-hero.png"
+            alt=""
+            className="sv-hero-ghost-img"
+          />
+        </motion.div>
       </motion.div>
 
       <div className="sv-container sv-hero-stage">
-        {/* Giant Staggered Display Wordmark */}
-        <div className="sv-hero-wordmark-wrap">
+        {/* Giant Staggered Display Wordmark — leads gently in sync with scroll */}
+        <motion.div
+          className="sv-hero-wordmark-wrap"
+          style={{ y: wordmarkY }}
+        >
           <h1 className="sv-hero-wordmark" aria-label={SITE_META.name}>
             <BrandName animated ready={ready} />
           </h1>
-        </div>
+        </motion.div>
 
         {/* Crimson Backlight Behind Left Shoulder + Main Foreground Portrait */}
         <motion.div
@@ -117,18 +138,23 @@ export default function Hero({ ready, onNavigate, onBook }) {
           }
           transition={{ duration: 0.9, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className="sv-hero-portrait-rim-glow" aria-hidden="true" />
-          <img
-            src="/images/rudra-hero.png"
-            alt={SITE_META.name}
-            className="sv-hero-portrait-img"
-          />
+          <motion.div
+            className="sv-hero-parallax-fill sv-hero-parallax-fill--center"
+            style={{ y: portraitParallaxY }}
+          >
+            <div className="sv-hero-portrait-rim-glow" aria-hidden="true" />
+            <img
+              src="/images/rudra-hero.png"
+              alt={SITE_META.name}
+              className="sv-hero-portrait-img"
+            />
+          </motion.div>
         </motion.div>
 
         <div className="sv-hero-bottom-fade" aria-hidden="true" />
 
         {/* Lower Split Content */}
-        <div className="sv-hero-split">
+        <motion.div className="sv-hero-split" style={{ y: splitParallaxY }}>
           <motion.div
             className="sv-hero-intro"
             initial={{ opacity: 0, y: 22 }}
@@ -181,7 +207,7 @@ export default function Hero({ ready, onNavigate, onBook }) {
               </div>
             ))}
           </motion.aside>
-        </div>
+        </motion.div>
 
         {/* Bottom Hairline EXIF Strip */}
         <motion.div

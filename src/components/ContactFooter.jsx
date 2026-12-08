@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { SITE_META } from "../data/portfolioData";
 import BrandName from "./BrandName";
 
@@ -24,6 +25,16 @@ function useSuratTime() {
 export default function ContactFooter({ onNavigate, onBook }) {
   const [copied, setCopied] = useState(false);
   const localTime = useSuratTime();
+  const footerRef = useRef(null);
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["40% end", "end end"],
+  });
+
+  const watermarkX = useTransform(scrollYProgress, [0, 1], [-140, 0]);
+  const watermarkY = useTransform(scrollYProgress, [0, 1], [90, 0]);
+  const watermarkOpacity = useTransform(scrollYProgress, [0, 0.2, 1], [0, 0.3, 1]);
 
   const copyEmail = async () => {
     try {
@@ -207,7 +218,7 @@ export default function ContactFooter({ onNavigate, onBook }) {
         <div className="sv-red-divider sv-red-divider--up" aria-hidden="true" />
       </section>
 
-      <footer className="sv-footer">
+      <footer ref={footerRef} className="sv-footer">
         <div className="sv-container">
           <div className="sv-footer-top">
             <div>
@@ -363,7 +374,16 @@ export default function ContactFooter({ onNavigate, onBook }) {
         </div>
 
         <div className="sv-footer-watermark" aria-hidden="true">
-          <BrandName />
+          <motion.div
+            className="sv-footer-watermark-inner"
+            style={{
+              x: watermarkX,
+              y: watermarkY,
+              opacity: watermarkOpacity,
+            }}
+          >
+            <BrandName />
+          </motion.div>
         </div>
       </footer>
     </>

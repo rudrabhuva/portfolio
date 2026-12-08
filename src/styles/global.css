@@ -38,6 +38,15 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 html {
@@ -46,6 +55,7 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  touch-action: pan-x pan-y;
   cursor: none;
 }
 
@@ -316,13 +326,13 @@ img {
 .sv-frame-rail {
   position: fixed;
   left: 22px;
-  top: 50%;
+  top: 65%;
   transform: translateY(-50%);
   z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 30px;
   pointer-events: none;
   mix-blend-mode: difference;
 }
@@ -330,10 +340,25 @@ img {
 .sv-rail-line {
   width: 1px;
   height: 44px;
+  flex-shrink: 0;
   background-color: rgba(239, 234, 225, 0.35);
 }
 
+.sv-rail-line:first-child {
+  height: 150px;
+}
+
+.sv-rail-slot {
+  height: 100px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .sv-rail-label {
+  display: inline-flex;
+  align-items: center;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-family: var(--font-mono);
@@ -342,6 +367,26 @@ img {
   text-transform: uppercase;
   color: rgba(239, 234, 225, 0.78);
   white-space: nowrap;
+}
+
+.sv-rail-static {
+  display: inline-block;
+}
+
+.sv-rail-dial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 180px;
+  overflow: visible;
+}
+
+.sv-rail-tumbler {
+  display: inline-block;
+  transform-origin: 50% 50% -14px;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
 }
 
 /* ========================
@@ -391,7 +436,7 @@ img {
   left: 0;
   right: 0;
   z-index: 80;
-  padding: 14px 0;
+  padding: 17px 0;
   transition: background-color 320ms var(--sv-ease-out), border-color 320ms var(--sv-ease-out);
   border-bottom: 1px solid transparent;
 }
@@ -403,8 +448,8 @@ img {
 }
 
 .sv-nav-inner {
-  max-width: 1100px;
-  padding: 0 32px;
+  max-width: 1180px;
+  padding: 0 36px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -414,7 +459,7 @@ img {
   justify-self: start;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   background: none;
   border: none;
   text-align: left;
@@ -422,7 +467,7 @@ img {
 
 .sv-brand-title {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: 0.03em;
   line-height: 1;
@@ -431,7 +476,7 @@ img {
 
 .sv-brand-sub {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sv-paper-muted);
@@ -440,14 +485,14 @@ img {
 .sv-nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
 }
 
 .sv-nav-link {
   background: none;
   border: none;
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 14.5px;
   color: var(--sv-paper-muted);
   padding: 6px 4px;
   transition: color 200ms var(--sv-ease-out);
@@ -461,13 +506,13 @@ img {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .sv-nav .sv-pill {
-  height: 40px;
-  padding: 0 18px;
-  font-size: 13px;
+  height: 44px;
+  padding: 0 21px;
+  font-size: 13.5px;
 }
 
 .sv-booking-status {
@@ -475,7 +520,7 @@ img {
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   letter-spacing: 0.14em;
   color: var(--sv-paper-muted);
 }
@@ -585,6 +630,19 @@ img {
   align-items: center;
   overflow: hidden;
   padding: 4px 0 10px;
+  will-change: transform, opacity;
+}
+
+.sv-hero-parallax-fill {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  will-change: transform;
+}
+
+.sv-hero-parallax-fill--center {
+  justify-content: center;
 }
 
 /* Ghost double-exposure portrait behind BHUVA on the right */
@@ -699,7 +757,7 @@ img {
 
 .sv-hero-wordmark {
   font-family: var(--font-display);
-  font-size: clamp(110px, 13.8vw, 198px);
+  font-size: clamp(120px, 15.2vw, 218px);
   font-weight: 700;
   line-height: 1.08;
   padding: 0.04em 0 0.08em;
@@ -976,8 +1034,14 @@ img {
   gap: 28px;
 }
 
+.sv-work-card-slot {
+  perspective: 920px;
+}
+
 .sv-work-card {
   position: relative;
+  width: 100%;
+  display: block;
   border-radius: 16px;
   overflow: hidden;
   aspect-ratio: 4 / 3.25;
@@ -985,6 +1049,8 @@ img {
   border: 1px solid var(--sv-hairline);
   text-align: left;
   padding: 0;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
 }
 
 .sv-work-card-img {
@@ -2199,6 +2265,10 @@ img {
   margin-top: 24px;
   padding-bottom: 20px;
   user-select: none;
+}
+
+.sv-footer-watermark-inner {
+  will-change: transform, opacity;
 }
 
 /* ========================
